@@ -1,0 +1,274 @@
+:root {
+    --color-grey    : #c8c8c8;
+    --color-red     : #fa6464;
+    --color-green   : #64fa96;
+    --color-blue    : #96c8fa;
+    --color-gold    : #fac800;
+    --color-silver  : #969696;
+    --color-bronze  : #c86432;
+    --vh-unit       : calc(min(95vh, 95vw) / 750);
+}
+
+* {box-sizing: border-box}
+
+body {
+    font-family         : 'Segoe UI', sans-serif;
+    background-color    : white;
+    display             : flex;
+    flex-direction      : column;
+    align-items         : center;
+    justify-content     : center;
+    min-height          : 100vh;
+    margin              : 0;
+    padding             : calc(20   * var(--vh-unit));
+    gap                 : calc(5    * var(--vh-unit));
+}
+
+.hidden {display: none !important}
+
+.team-red, .team-green, .team-white, .team-blue {color: black;}
+
+.team-red,      .panel.red,     .btn-red    {background-color: var(--color-red)}
+.team-green,    .panel.green,   .btn-green  {background-color: var(--color-green)}
+.team-white,    .panel.white,   .btn-white  {background-color: white}
+.team-blue,     .panel.blue,    .btn-blue   {background-color: var(--color-blue)}
+.btn-black                                  {background-color: black; cursor: default}
+
+.panel.grey {background-color: var(--color-grey)}
+
+.scoreboard {
+    display         : flex;
+    flex-direction  : column;
+    width           : calc(500  * var(--vh-unit));
+    border          : calc(2    * var(--vh-unit)) solid black;
+    font-size       : calc(32   * var(--vh-unit)); 
+    font-weight     : bold;
+}
+
+.score-box {
+    display         : flex;
+    align-items     : center;
+    justify-content : space-between; 
+    padding         : calc(10   * var(--vh-unit)); 
+    border-bottom   : calc(1    * var(--vh-unit)) solid black;
+    height          : calc(50   * var(--vh-unit)); 
+}
+
+.score-box:last-child {border-bottom: none}
+
+.team-name {
+    outline     : none;
+    cursor      : pointer;
+    flex-grow   : 1;
+    white-space : nowrap;
+    overflow    : hidden;
+    text-align  : left; 
+}
+
+.flip-status {
+    font-size       : calc(15 * var(--vh-unit));
+    font-weight     : bold;
+    color           : black;
+    padding         : calc(1 * var(--vh-unit)) calc(5 * var(--vh-unit));
+    border          : calc(2.5 * var(--vh-unit)) solid black;
+    margin-right    : calc(15 * var(--vh-unit));
+    text-transform  : uppercase;
+    user-select     : none;
+}
+
+.flip-status.available  {background-color: var(--color-green)}
+.flip-status.locked     {background-color: var(--color-gold)}
+.flip-status.used       {background-color: var(--color-red)}
+.flip-status.rank-1st   {background-color: var(--color-gold)}
+.flip-status.rank-2nd   {background-color: var(--color-silver); color: white}
+.flip-status.rank-3rd   {background-color: var(--color-bronze); color: white}
+.flip-status.rank-4th   {background-color: white}
+
+.score-num {
+    font-size   : calc(40 * var(--vh-unit)); 
+    min-width   : calc(45 * var(--vh-unit));
+    text-align  : right; 
+    user-select : none;
+    line-height : 1;
+}
+
+.dashboard {
+    display         : flex;
+    width           : calc(500 * var(--vh-unit));
+    justify-content : space-between;
+    align-items     : center;
+    gap             : calc(5 * var(--vh-unit)); 
+    border          : calc(2 * var(--vh-unit)) solid transparent;
+    border-top      : none;
+    border-bottom   : none;
+}
+
+.dashboard > * {
+    width           : 100%;
+    text-align      : center;
+    height          : calc(32.5 * var(--vh-unit)); 
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+}
+
+.dash-btn, .counter-box {
+    font-weight : bold;
+    border      : calc(2 * var(--vh-unit)) solid black;
+}
+
+.dash-btn {
+    font-family         : inherit;
+    font-size           : calc(20 * var(--vh-unit));
+    background-color    : #ffffff; 
+    cursor              : pointer;
+}
+
+.dash-btn:disabled {
+    opacity : 0.5;
+    cursor  : not-allowed;
+}
+
+.counter-box {
+    font-size           : calc(20 * var(--vh-unit));
+    background-color    : white;
+    display             : flex;
+    align-items         : center;
+    justify-content     : center;
+}
+
+.board {
+    display             : grid;
+    width               : calc(500 * var(--vh-unit));
+    height              : calc(500 * var(--vh-unit));
+    background-color    : black;
+    gap                 : calc(5 * var(--vh-unit)); 
+    border              : calc(5 * var(--vh-unit)) solid black;
+}
+
+.panel {
+    position            : relative;
+    background-color    : var(--color-grey);
+    display             : flex;
+    align-items         : center;
+    justify-content     : center;
+    font-size           : calc(40 * var(--vh-unit)); 
+    font-weight         : bold;
+    color               : black;
+    user-select         : none;
+}
+
+.panel.playable {
+    cursor      : pointer;
+    box-shadow  : inset 0 0 0 calc(5 * var(--vh-unit)) white;
+    z-index     : 1;
+}
+
+.hover-menu {
+    position                : absolute;
+    inset                   : 0;
+    display                 : grid;
+    grid-template-columns   : repeat(2, 1fr);
+    grid-template-rows      : repeat(2, 1fr);
+    opacity                 : 0;
+    pointer-events          : none;
+    z-index                 : 10;
+}
+
+.panel.playable.has-valid-hover:hover .hover-menu {
+    opacity         : 1;
+    pointer-events  : auto;
+}
+
+.modal {
+    position        : fixed;
+    inset           : 0;
+    background      : rgba(0, 0, 0, 0.25);
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    z-index         : 100;
+}
+
+.modal.hidden {display: none}
+
+.modal-content {
+    position        : relative;
+    background      : white;
+    padding         : calc(10 * var(--vh-unit));
+    border          : calc(5 * var(--vh-unit)) solid black;
+    width           : calc(400 * var(--vh-unit));
+    text-align      : center;
+    display         : flex;
+    flex-direction  : column;
+    gap             : calc(10 * var(--vh-unit));
+    font-size       : calc(20 * var(--vh-unit));
+}
+
+.modal-content h2 {
+    margin          : 0;
+    font-size       : calc(30 * var(--vh-unit));
+}
+
+.modal-content p {
+    margin          : 0;
+    line-height     : 1.25;
+}
+
+#controls-container {
+    margin-top      : calc(5 * var(--vh-unit));
+    display         : flex;
+    justify-content : center;
+    align-items     : center;
+    gap             : calc(5 * var(--vh-unit));
+}
+
+#audio-container {
+    display         : flex;
+    justify-content : center;
+}
+
+#audio-container.hidden {display: none}
+
+.audio-btn, .action-btn {
+    font-size       : calc(20 * var(--vh-unit));
+    font-weight     : bold;
+    background      : #ffffff;
+    border          : calc(2.5 * var(--vh-unit)) solid black;
+    cursor          : pointer;
+    line-height     : 1.25;
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    width           : calc(100 * var(--vh-unit));
+}
+
+#image-container {
+    display         : flex;
+    justify-content : center;
+    margin          : calc(5 * var(--vh-unit)) 0;
+}
+
+#image-container.hidden {display: none !important}
+
+#question-image {
+    max-width       : 100%;
+    max-height      : calc(200 * var(--vh-unit));
+    object-fit      : contain;
+    border          : calc(2 * var(--vh-unit)) solid black;
+}
+
+#question-answer {font-weight: bold}
+
+.close-btn {
+    position    : absolute;
+    top         : calc(10 * var(--vh-unit));
+    right       : calc(10 * var(--vh-unit));
+    background  : none;
+    border      : none;
+    font-size   : calc(25 * var(--vh-unit));
+    font-weight : bold;
+    cursor      : pointer;
+    line-height : 1;
+    padding     : calc(5 * var(--vh-unit));
+}
