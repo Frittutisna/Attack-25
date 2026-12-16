@@ -1,4 +1,5 @@
 const BOARD_ELEMENT = document.getElementById('game-board');
+const TOUCH_QUERY   = window.matchMedia('(hover: none), (pointer: coarse)');
 const BOARD_SIZE    = 7;
 const CHAR_THRESH   = 20;
 const DIRECTIONS    = [{r: 0,  c: 1}, {r: 0,  c: -1}, {r: 1,  c: 0}, {r: -1, c: 0}, {r: 1,  c: 1}, {r: -1, c: -1}, {r: 1,  c: -1}, {r: -1, c: 1}];
@@ -112,13 +113,67 @@ function createBoard() {
         menu.classList.add('hover-menu');
 
         panel.appendChild(menu);
+        panel.addEventListener('click', () => {
+            if (!TOUCH_QUERY.matches) return;
+            if (!panel.classList.contains('playable') || !panel.dataset.validColors) return;
+
+            openPanelPicker(i, panel.dataset.validColors.split(','));
+        });
         BOARD_ELEMENT.appendChild(panel);
     }
 
     setupTeamNameLimits     ();
     setupDashboardControls  ();
+    setupPanelPicker        ();
     renderBoard             ();
     updateScoreboard        ();
+}
+
+function setupPanelPicker() {
+    const pickerModal = document.getElementById('panel-picker-modal');
+    const closeBtn    = document.getElementById('btn-picker-close');
+    if (!pickerModal || !closeBtn) return;
+
+    closeBtn.addEventListener('click', closePanelPicker);
+    pickerModal.addEventListener('click', (e) => {
+        if (e.target === pickerModal) closePanelPicker();
+    });
+}
+
+function closePanelPicker() {
+    const pickerModal = document.getElementById('panel-picker-modal');
+    if (pickerModal) pickerModal.classList.add('hidden');
+}
+
+function openPanelPicker(index, validColors) {
+    const pickerModal   = document.getElementById('panel-picker-modal');
+    const pickerTitle   = document.getElementById('picker-title');
+    const pickerOptions = document.getElementById('picker-options');
+    if (!pickerModal || !pickerTitle || !pickerOptions) return;
+
+    pickerTitle.innerText   = `Panel ${index + 1}`;
+    pickerOptions.innerHTML = '';
+    pickerOptions.classList.toggle('single-option', validColors.length === 1);
+
+    const colorOrder = ['red', 'green', 'white', 'blue'];
+    colorOrder.filter(color => validColors.includes(color)).forEach(color => {
+        const teamNameEl = document.querySelector(`.team-${color} .team-name`);
+        const label      = (teamNameEl && teamNameEl.innerText.trim()) || (color.charAt(0).toUpperCase() + color.slice(1));
+
+        const btn = document.createElement('button');
+        btn.type  = 'button';
+        btn.classList.add('picker-btn', `btn-${color}`);
+        btn.innerText = label;
+
+        btn.addEventListener('click', () => {
+            closePanelPicker();
+            handlePanelSelection(index, color);
+        });
+
+        pickerOptions.appendChild(btn);
+    });
+
+    pickerModal.classList.remove('hidden');
 }
 
 function setupDashboardControls() {
@@ -356,6 +411,7 @@ function renderBoard() {
     panels.forEach((panel, i) => {
         panel.classList.remove  ('red', 'green', 'white', 'blue', 'grey', 'playable', 'has-valid-hover');
         panel.classList.add     (boardState[i]);
+        delete panel.dataset.validColors;
 
         const menu      = panel.querySelector('.hover-menu');
         menu.innerHTML  = '';
@@ -385,6 +441,7 @@ function renderBoard() {
         if (validColors.length > 0 && isHighlightEligible) {
             panel.classList.add('playable');
             panel.classList.add('has-valid-hover');
+            panel.dataset.validColors = validColors.join(',');
         }
 
         if (validColors.length > 0 && isHighlightEligible) {
