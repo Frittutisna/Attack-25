@@ -176,6 +176,13 @@ function openPanelPicker(index, validColors) {
     pickerModal.classList.remove('hidden');
 }
 
+function createHistorySnapshot() {return {
+    boardState          : [...boardState],
+    hasFlippedFilled    : {...hasFlippedFilled},
+    questionCount,
+    shuffledQuestions   : [...shuffledQuestions]
+}}
+
 function setupDashboardControls() {
     document.getElementById('btn-next').addEventListener('click', () => {
         if (questionCount >= shuffledQuestions.length) {
@@ -260,7 +267,7 @@ function setupDashboardControls() {
     document.getElementById('btn-reset').addEventListener('click', () => {
         stopAudio();
 
-        boardHistory    .push({boardState: [...boardState], hasFlippedFilled: {...hasFlippedFilled}});
+        boardHistory    .push(createHistorySnapshot());
         boardState      .fill('grey');
 
         hasFlippedFilled    = {red: false, green: false, white: false, blue: false};
@@ -273,10 +280,17 @@ function setupDashboardControls() {
     document.getElementById('btn-undo').addEventListener('click', () => {
         if (boardHistory.length) {
             stopAudio();
-            const historyState = boardHistory.pop();
 
+            const historyState  = boardHistory.pop();
             boardState          = historyState.boardState;
             hasFlippedFilled    = {...historyState.hasFlippedFilled};
+
+            if (typeof historyState.questionCount === 'number') questionCount = historyState.questionCount;
+
+            if (Array.isArray(historyState.shuffledQuestions)) {
+                shuffledQuestions = [...historyState.shuffledQuestions];
+                updateNextButtonState();
+            }
 
             renderAndScore();
         }
@@ -301,7 +315,7 @@ function setupTeamNameLimits() {
 }
 
 function handlePanelSelection(index, chosenColor) {
-    boardHistory.push({boardState: [...boardState], hasFlippedFilled: {...hasFlippedFilled}});
+    boardHistory.push(createHistorySnapshot());
 
     if (boardState[index] !== 'grey') hasFlippedFilled[chosenColor] = true;
     boardState[index] = chosenColor;
