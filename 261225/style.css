@@ -1,0 +1,553 @@
+:root {
+    --color-grey    : #c8c8c8;
+    --color-red     : #fa6464;
+    --color-green   : #64fa96;
+    --color-blue    : #96c8fa;
+    --color-gold    : #fac800;
+    --color-silver  : #969696;
+    --color-bronze  : #c86432;
+    --vh-unit       : calc(min(95vh, 95vw) / 750);
+}
+
+* {box-sizing: border-box}
+
+body {
+    font-family         : 'Segoe UI', sans-serif;
+    background-color    : white;
+    display             : flex;
+    flex-direction      : column;
+    align-items         : center;
+    justify-content     : center;
+    min-height          : 100vh;
+    margin              : 0;
+    padding             : calc(20   * var(--vh-unit));
+    gap                 : calc(5    * var(--vh-unit));
+}
+
+.hidden {display: none !important}
+
+.team-red, .team-green, .team-white, .team-blue {color: black;}
+
+.team-red,      .panel.red,     .btn-red    {background-color: var(--color-red)}
+.team-green,    .panel.green,   .btn-green  {background-color: var(--color-green)}
+.team-white,    .panel.white,   .btn-white  {background-color: white}
+.team-blue,     .panel.blue,    .btn-blue   {background-color: var(--color-blue)}
+.btn-black                                  {background-color: black; cursor: default}
+
+.panel.grey {background-color: var(--color-grey)}
+
+.scoreboard {
+    display         : flex;
+    flex-direction  : column;
+    width           : calc(500  * var(--vh-unit));
+    border          : calc(2    * var(--vh-unit)) solid black;
+    font-size       : calc(32   * var(--vh-unit)); 
+    font-weight     : bold;
+}
+
+.score-box {
+    display         : flex;
+    align-items     : center;
+    justify-content : space-between; 
+    padding         : calc(10   * var(--vh-unit)); 
+    border-bottom   : calc(1    * var(--vh-unit)) solid black;
+    height          : calc(50   * var(--vh-unit)); 
+}
+
+.score-box:last-child {border-bottom: none}
+
+.team-name {
+    outline     : none;
+    cursor      : pointer;
+    flex-grow   : 1;
+    white-space : nowrap;
+    overflow    : hidden;
+    text-align  : left; 
+}
+
+.flip-status {
+    font-size       : calc(15 * var(--vh-unit));
+    font-weight     : bold;
+    color           : black;
+    padding         : calc(1 * var(--vh-unit)) calc(5 * var(--vh-unit));
+    border          : calc(2.5 * var(--vh-unit)) solid black;
+    margin-right    : calc(15 * var(--vh-unit));
+    text-transform  : uppercase;
+    user-select     : none;
+}
+
+.flip-status.available  {background-color: var(--color-green)}
+.flip-status.locked     {background-color: var(--color-gold)}
+.flip-status.used       {background-color: var(--color-red)}
+.flip-status.rank-1st   {background-color: var(--color-gold)}
+.flip-status.rank-2nd   {background-color: var(--color-silver); color: white}
+.flip-status.rank-3rd   {background-color: var(--color-bronze); color: white}
+.flip-status.rank-4th   {background-color: white}
+
+.score-num {
+    font-size   : calc(40 * var(--vh-unit)); 
+    min-width   : calc(45 * var(--vh-unit));
+    text-align  : right; 
+    user-select : none;
+    line-height : 1;
+}
+
+.dashboard {
+    display         : flex;
+    width           : calc(500 * var(--vh-unit));
+    justify-content : space-between;
+    align-items     : center;
+    gap             : calc(5 * var(--vh-unit)); 
+    border          : calc(2 * var(--vh-unit)) solid transparent;
+    border-top      : none;
+    border-bottom   : none;
+}
+
+.dashboard > * {
+    width           : 100%;
+    text-align      : center;
+    height          : calc(32.5 * var(--vh-unit)); 
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+}
+
+.dash-btn, .counter-box {
+    font-weight : bold;
+    border      : calc(2 * var(--vh-unit)) solid black;
+}
+
+.dash-btn {
+    font-family         : inherit;
+    font-size           : calc(20 * var(--vh-unit));
+    background-color    : #ffffff; 
+    cursor              : pointer;
+}
+
+.dash-btn:disabled {
+    opacity : 0.5;
+    cursor  : not-allowed;
+}
+
+.counter-box {
+    font-size           : calc(20 * var(--vh-unit));
+    background-color    : white;
+    display             : flex;
+    align-items         : center;
+    justify-content     : center;
+}
+
+.board {
+    display             : grid;
+    width               : calc(500 * var(--vh-unit));
+    height              : calc(500 * var(--vh-unit));
+    background-color    : black;
+    gap                 : calc(5 * var(--vh-unit)); 
+    border              : calc(5 * var(--vh-unit)) solid black;
+}
+
+.panel {
+    position            : relative;
+    background-color    : var(--color-grey);
+    display             : flex;
+    align-items         : center;
+    justify-content     : center;
+    font-size           : calc(40 * var(--vh-unit)); 
+    font-weight         : bold;
+    color               : black;
+    user-select         : none;
+}
+
+.panel.playable {
+    cursor      : pointer;
+    box-shadow  : inset 0 0 0 calc(5 * var(--vh-unit)) white;
+    z-index     : 1;
+}
+
+.hover-menu {
+    position                : absolute;
+    inset                   : 0;
+    display                 : grid;
+    grid-template-columns   : repeat(2, 1fr);
+    grid-template-rows      : repeat(2, 1fr);
+    opacity                 : 0;
+    pointer-events          : none;
+    z-index                 : 10;
+}
+
+.panel.playable.has-valid-hover:hover .hover-menu {
+    opacity         : 1;
+    pointer-events  : auto;
+}
+
+.modal {
+    position        : fixed;
+    inset           : 0;
+    background      : rgba(0, 0, 0, 0.25);
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    z-index         : 100;
+}
+
+.modal.hidden {display: none}
+
+.modal-content {
+    position        : relative;
+    background      : white;
+    padding         : calc(10 * var(--vh-unit));
+    border          : calc(5 * var(--vh-unit)) solid black;
+    width           : calc(400 * var(--vh-unit));
+    text-align      : center;
+    display         : flex;
+    flex-direction  : column;
+    gap             : calc(10 * var(--vh-unit));
+    font-size       : calc(20 * var(--vh-unit));
+}
+
+.modal-content h2 {
+    margin          : 0;
+    font-size       : calc(30 * var(--vh-unit));
+}
+
+.modal-content p {
+    margin          : 0;
+    line-height     : 1.25;
+}
+
+#controls-container {
+    margin-top      : calc(5 * var(--vh-unit));
+    display         : flex;
+    justify-content : center;
+    align-items     : center;
+    gap             : calc(5 * var(--vh-unit));
+}
+
+#audio-container {
+    display         : flex;
+    justify-content : center;
+}
+
+#audio-container.hidden {display: none}
+
+.audio-btn, .action-btn {
+    font-size       : calc(20 * var(--vh-unit));
+    font-weight     : bold;
+    background      : #ffffff;
+    border          : calc(2.5 * var(--vh-unit)) solid black;
+    cursor          : pointer;
+    line-height     : 1.25;
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    width           : calc(100 * var(--vh-unit));
+}
+
+#image-container {
+    display         : flex;
+    justify-content : center;
+    margin          : calc(5 * var(--vh-unit)) 0;
+}
+
+#image-container.hidden {display: none !important}
+
+#question-image {
+    max-width       : 100%;
+    max-height      : calc(200 * var(--vh-unit));
+    object-fit      : contain;
+    border          : calc(2 * var(--vh-unit)) solid black;
+}
+
+#question-answer {font-weight: bold}
+
+.close-btn {
+    position    : absolute;
+    top         : calc(10 * var(--vh-unit));
+    right       : calc(10 * var(--vh-unit));
+    background  : none;
+    border      : none;
+    font-size   : calc(25 * var(--vh-unit));
+    font-weight : bold;
+    cursor      : pointer;
+    line-height : 1;
+    padding     : calc(5 * var(--vh-unit));
+}
+
+@media (max-width: 768px) {
+    :root {--mobile-width: min(calc(100vw - 20px), calc(100dvh - 265px), 520px)}
+
+    body {
+        min-height  : 100dvh;
+        padding     : max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+        gap         : 8px;
+    }
+
+    .scoreboard {
+        width           : var(--mobile-width);
+        border-width    : 2px;
+        font-size       : clamp(20px, 5.5vw, 28px);
+    }
+
+    .score-box {
+        padding             : 6px 10px;
+        height              : clamp(42px, 6dvh, 52px);
+        border-bottom-width : 1px;
+        gap                 : 8px;
+    }
+
+    .team-name {
+        min-width       : 0;
+        text-overflow   : ellipsis;
+        line-height     : 1.2;
+    }
+
+    .flip-status {
+        font-size       : clamp(13px, 3.4vw, 16px);
+        padding         : 2px 6px;
+        border-width    : 2px;
+        margin-right    : 0;
+        flex-shrink     : 0;
+    }
+
+    .score-num {
+        font-size   : clamp(26px, 6.8vw, 34px);
+        min-width   : 36px;
+        flex-shrink : 0;
+    }
+
+    .dashboard {
+        width   : var(--mobile-width);
+        gap     : 6px;
+        border  : none;
+    }
+
+    .dashboard > * {height: 44px}
+
+    .dash-btn, .counter-box {
+        border-width    : 2px;
+        font-size       : clamp(16px, 4.5vw, 22px);
+        padding         : 0 4px;
+        touch-action    : manipulation;
+    }
+
+    .board {
+        width           : var(--mobile-width);
+        height          : var(--mobile-width);
+        gap             : 3px;
+        border-width    : 3px;
+    }
+
+    .panel {
+        font-size       : clamp(20px, 5.8vw, 32px);
+        touch-action    : manipulation;
+    }
+
+    .panel.playable {box-shadow : inset 0 0 0 3px white}
+    .modal          {padding    : 16px}
+
+    .modal-content {
+        width           : 100%;
+        max-width       : 420px;
+        max-height      : 85dvh;
+        overflow-y      : auto;
+        padding         : 18px 16px;
+        border-width    : 3px;
+        gap             : 12px;
+        font-size       : clamp(18px, 4.8vw, 22px);
+    }
+
+    .modal-content h2 {
+        font-size   : clamp(26px, 6.5vw, 32px);
+        padding     : 0 36px;
+    }
+
+    .close-btn {
+        top             : 6px;
+        right           : 6px;
+        font-size       : 32px;
+        width           : 40px;
+        height          : 40px;
+        display         : flex;
+        align-items     : center;
+        justify-content : center;
+        padding         : 0;
+    }
+
+    #controls-container {
+        margin-top  : 4px;
+        gap         : 10px;
+        flex-wrap   : wrap;
+    }
+
+    .audio-btn, .action-btn {
+        font-size       : 19px;
+        border-width    : 2px;
+        min-width       : 110px;
+        width           : auto;
+        padding         : 10px 18px;
+        min-height      : 44px;
+        touch-action    : manipulation;
+    }
+
+    #image-container {margin: 4px 0}
+
+    #question-image {
+        max-height      : 38dvh;
+        border-width    : 2px;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .panel.playable.has-valid-hover:hover .hover-menu {
+        opacity         : 0;
+        pointer-events  : none;
+    }
+
+    .picker-content {
+        width           : min(92vw, 340px);
+        max-width       : 340px;
+        padding         : 18px 16px;
+        border-width    : 3px;
+        gap             : 12px;
+        font-size       : 18px;
+    }
+
+    .picker-content h2 {
+        font-size   : 26px;
+        padding     : 0 36px;
+    }
+
+    .picker-content .close-btn {
+        top             : 6px;
+        right           : 6px;
+        font-size       : 32px;
+        width           : 40px;
+        height          : 40px;
+        display         : flex;
+        align-items     : center;
+        justify-content : center;
+        padding         : 0;
+    }
+
+    .picker-options {
+        display                 : grid;
+        grid-template-columns   : repeat(2, 1fr);
+        gap                     : 10px;
+    }
+
+    .picker-options.single-option {grid-template-columns: 1fr}
+
+    .picker-btn {
+        min-height      : 54px;
+        padding         : 10px 12px;
+        border          : 2.5px solid black;
+        font-family     : inherit;
+        font-size       : 20px;
+        font-weight     : bold;
+        color           : black;
+        cursor          : pointer;
+        touch-action    : manipulation;
+        overflow        : hidden;
+        text-overflow   : ellipsis;
+        white-space     : nowrap;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (hover: none), (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+    body {
+        display                 : grid;
+        grid-template-columns   : minmax(0, min(320px, 44vw)) auto;
+        grid-template-rows      : auto auto;
+        grid-template-areas     : "scoreboard board" "dashboard  board";
+        align-content           : center;
+        justify-content         : center;
+        align-items             : center;
+        min-height              : 100dvh;
+        gap                     : 8px 12px;
+        padding                 : max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
+    .scoreboard {
+        grid-area       : scoreboard;
+        width           : 100%;
+        border-width    : 2px;
+        font-size       : 19px;
+    }
+
+    .score-box {
+        padding             : 4px 8px;
+        height              : 40px;
+        border-bottom-width : 1px;
+        gap                 : 6px;
+    }
+
+    .team-name {
+        min-width       : 0;
+        text-overflow   : ellipsis;
+    }
+
+    .flip-status {
+        font-size       : 13px;
+        padding         : 2px 5px;
+        border-width    : 2px;
+        margin-right    : 0;
+        flex-shrink     : 0;
+    }
+
+    .score-num {
+        font-size   : 24px;
+        min-width   : 32px;
+        flex-shrink : 0;
+    }
+
+    .dashboard {
+        grid-area   : dashboard;
+        width       : 100%;
+        gap         : 6px;
+        border      : none;
+    }
+
+    .dashboard > * {height: 40px}
+
+    .dash-btn, .counter-box {
+        border-width    : 2px;
+        font-size       : 16px;
+        padding         : 0 4px;
+        touch-action    : manipulation;
+    }
+
+    .board {
+        grid-area       : board;
+        width           : min(calc(100dvh - 16px), 48vw);
+        height          : min(calc(100dvh - 16px), 48vw);
+        gap             : 3px;
+        border-width    : 3px;
+    }
+
+    .panel {
+        font-size       : clamp(18px, 5.5dvh, 26px);
+        touch-action    : manipulation;
+    }
+
+    .panel.playable {box-shadow: inset 0 0 0 3px white}
+
+    .modal-content {
+        width           : min(90vw, 480px);
+        max-height      : 90dvh;
+        overflow-y      : auto;
+        padding         : 14px 16px;
+        border-width    : 3px;
+        gap             : 8px;
+        font-size       : 18px;
+    }
+
+    .modal-content h2 {
+        font-size   : 24px;
+        padding     : 0 36px;
+    }
+
+    #question-image {
+        max-height      : 35dvh;
+        border-width    : 2px;
+    }
+}
